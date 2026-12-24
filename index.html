@@ -1016,12 +1016,12 @@ function pReveal(m){
   const r = (m.res || {})[P.id] || {p: 0, v: null};
   let h = '';
   const me = m.rank.find(x => x.id === P.id) || {r: m.n, s: 0}, none = t => '<div class="big1 no">' + t + '</div><div class="big1">+0 điểm</div>';
-  if (m.g === 1) h = r.v === null ? none('Bạn không bấm') :
+  if (m.g === 1) h = r.v == null ? none('Bạn không bấm') :
     '<div class="numshow">' + fmtS(r.v) + 's</div><div>Lệch <b>' + fmtS(r.e) + 's</b></div><div class="big1 ok">+' + r.p + ' điểm</div>';
-  if (m.g === 2) h = r.v === null ? none('Bạn không chọn') :
+  if (m.g === 2) h = r.v == null ? none('Bạn không chọn') :
     '<div class="muted">Bạn chọn</div><div class="numshow">' + r.v + '</div>' + (r.c > 1 ? none('Bị trùng với ' + (r.c - 1) + ' người khác!') : '<div>Số không trùng ' + (G2M[m.k] === 'min' ? 'nhỏ' : 'lớn') + ' thứ <b>' + r.r + '</b></div><div class="big1 ok">+' + r.p + ' điểm</div>');
   if (m.g === 3){ const row = CW.rows[m.k];
-    h = '<div style="font-size:32px;font-weight:900;color:var(--gold);line-height:1.1">' + esc(row.w.toUpperCase()) + '</div>' + (r.v === null ? none('Bạn không trả lời') : r.ok ? '<div class="big1 ok">✅ Đúng! +' + r.p + ' điểm</div>' : none('❌ Sai rồi')); }
+    h = '<div style="font-size:32px;font-weight:900;color:var(--gold);line-height:1.1">' + esc(row.w.toUpperCase()) + '</div>' + (r.v == null ? none('Bạn không trả lời') : r.ok ? '<div class="big1 ok">✅ Đúng! +' + r.p + ' điểm</div>' : none('❌ Sai rồi')); }
   if (r.p) h += '<div class="muted">' + (m.g === 3 ? 'Câu' : 'Ván') + ' này bạn thứ <b>' + r.k + '/' + m.n + '</b></div>';
   h += pRank(m, me); if (m.g === 3) h += pGrid(m, -1);
   $('gMain').innerHTML = h; if (m.g === 3) kwBtn(); else $('gBot').innerHTML = '';

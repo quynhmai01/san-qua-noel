@@ -147,9 +147,10 @@
   .g2q{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
   .mode{font-size:clamp(40px,6vw,86px);font-weight:900;line-height:1.05}
   .mode .min{color:var(--ice)}.mode .max{color:var(--gold)}
-  .g2r{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;width:min(1400px,96vw);align-items:start}
+  .g2r{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);gap:24px;width:min(1600px,96vw);align-items:start}
+  .g2r .res{gap:6px}.g2r .rr{grid-template-columns:24px 28px minmax(0,1fr) auto 48px;gap:6px;padding:6px 10px;border-radius:12px;font-size:clamp(14px,1.25vw,19px)}.g2r .kicker{font-size:clamp(11px,.95vw,15px);letter-spacing:.03em;white-space:nowrap}.g2r .kicker::before,.g2r .kicker::after{display:none}
   .nums{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-  .nums div{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;height:clamp(32px,5.4vh,52px);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,1.2vw,18px);color:rgba(255,255,255,.35)}
+  .nums div{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;height:clamp(30px,5.6vh,66px);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,1.55vw,25px);color:rgba(255,255,255,.35)}
   .nums div.dup{background:rgba(215,38,61,.35);border-color:#d7263d;color:#fff}
   .nums div.uni{background:rgba(51,196,122,.3);border-color:var(--green);color:#fff}
   .nums div.win{background:linear-gradient(180deg,#ffd76a,#e2a92b);border-color:#fff;color:#3a2500;transform:scale(1.08);z-index:2;box-shadow:0 0 18px rgba(246,196,83,.7)}
@@ -440,7 +441,6 @@
 </section>
 
 <section class="screen" id="hLobby">
-  <h1 class="lobtitle">🎄 Săn Quà Noel</h1>
   <div class="lob">
     <div class="scan" id="qrTitle">📱 QUÉT MÃ ĐỂ VÀO CHƠI</div>
     <div id="qr"></div>
@@ -723,9 +723,9 @@ function rulesFor(g, phone){ return [
   [['🧩','<b>3 lượt ô chữ</b>, mỗi lượt có <b>1 từ khoá hàng dọc</b> về Noel'], ['✍️','Có câu chọn <b>A/B/C/D</b>, có câu <b>tự luận</b>, gõ <b>có dấu hay không dấu đều được</b>'], ['⭐','Trả lời đúng <b>càng nhanh điểm càng cao</b>, trả lời sai <b>0 điểm</b>'], ['🔑','Đoán <b>từ khoá hàng dọc</b> lúc nào cũng được, <b>đoán càng sớm điểm càng cao</b>'], ['☝️','Mỗi lượt chỉ đoán từ khoá dọc <b>1 lần</b>, đoán xong vẫn trả lời tiếp hàng ngang như bình thường']],
 ][g - 1]; }
 /* Vòng 3: đáp án chỉ hiện khi mọi người đã trả lời hết (hoặc hết giờ, hoặc MC bấm công bố). Sau G3NEXT giây tự sang câu tiếp, hết câu cuối tự hiện từ khoá; MC chỉ bấm khi qua lượt. */
-const G3NEXT = 3;
+const G3NEXT = 5;
 const kwPts = rv => Math.max(20, 100 - Math.round(80 * rv / CW.rows.length));
-const T3 = r => r.o ? 25 : 35;
+const T3 = r => r.o ? 25 : 40;
 
 /* Vòng 1: tính tới 0,01 giây (e là độ lệch theo ms). Lệch 0,01s trừ 1 điểm, lệch 1s còn 50, lệch 2s còn 25; sớm hay muộn như nhau */
 const g1Pts = e => Math.max(1, Math.round(e <= 1000 ? 150 - e / 10 : 50000 / e));
@@ -889,7 +889,7 @@ function hostReveal(){
     let g = '<div class="nums">'; for (let n = 1; n <= 100; n++){ const c = cnt[n] || 0; const r = rankOf[n];
       g += '<div class="' + (c > 1 ? 'dup' : c === 1 ? 'uni' : '') + '">' + n + (c > 1 ? '<sup>×' + c + '</sup>' : c === 1 ? '<sup>' + owner[n].av + '</sup>' : '') + '</div>'; }
     g += '</div><div class="legend"><span><i style="background:rgba(51,196,122,.6)"></i>Không trùng</span><span><i style="background:rgba(215,38,61,.7)"></i>Bị trùng (0 điểm)</span></div>';
-    const win = uni.slice(0, 6).map((n, i) => { const p = owner[n]; return '<div class="rr' + (i === 0 ? ' top1' : '') + '" style="grid-template-columns:44px 44px 1fr 70px 70px;animation-delay:' + (i * .08) + 's"><span class="k">' + (i + 1) + '</span><span class="a">' + p.av + '</span><span class="n">' + esc(p.name) + '</span><span class="t">' + n + '</span><span class="p">+' + g2Pts(i, uni.length) + '</span></div>'; }).join('');
+    const win = uni.slice(0, 6).map((n, i) => { const p = owner[n]; return '<div class="rr' + (i === 0 ? ' top1' : '') + '" style="animation-delay:' + (i * .08) + 's"><span class="k">' + (i + 1) + '</span><span class="a">' + p.av + '</span><span class="n">' + esc(p.name) + '</span><span class="t">' + n + '</span><span class="p">+' + g2Pts(i, uni.length) + '</span></div>'; }).join('');
     $('sMain').innerHTML = '<div class="g2r"><div>' + g + '</div><div class="res" style="width:auto"><div class="kicker" style="text-align:center">' + (mn ? 'Số nhỏ nhất không trùng' : 'Số lớn nhất không trùng') + '</div>' + (win || '<div class="muted" style="text-align:center;padding:20px">Không có số nào không trùng 😱</div>') + '</div></div>';
   }
   if (H.g === 3){

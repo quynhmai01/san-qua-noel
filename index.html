@@ -722,13 +722,13 @@ function rulesFor(g, phone){ return [
   [['🔢','<b>' + G2M.length + ' ván</b>, mỗi ván chọn <b>1 số từ 1 đến 100</b> trong <b>' + G2T + ' giây</b>'], ['⭐','<b>Không trùng là có điểm</b>' + (phone ? '' : ': cao nhất 150, rồi giảm dần theo thứ tự số không trùng')], ['⬇️','Ván 1 đến 5: số <b>NHỎ NHẤT</b> không trùng được cao điểm nhất'], ['⬆️','Ván 6 đến 10: số <b>LỚN NHẤT</b> không trùng được cao điểm nhất'], ['❌','<b>Bị trùng</b> với người khác = <b>0 điểm</b>']],
   [['🧩','<b>3 lượt ô chữ</b>, mỗi lượt có <b>1 từ khoá hàng dọc</b> về Noel'], ['✍️','Có câu chọn <b>A/B/C/D</b>, có câu <b>tự luận</b>, gõ <b>có dấu hay không dấu đều được</b>'], ['⭐','Trả lời đúng <b>càng nhanh điểm càng cao</b>, trả lời sai <b>0 điểm</b>'], ['🔑','Đoán <b>từ khoá hàng dọc</b> lúc nào cũng được, <b>đoán càng sớm điểm càng cao</b>'], ['☝️','Mỗi lượt chỉ đoán từ khoá dọc <b>1 lần</b>, đoán xong vẫn trả lời tiếp hàng ngang như bình thường']],
 ][g - 1]; }
-/* Vòng 3: đáp án chỉ hiện khi mọi người đã trả lời hết (hoặc hết giờ, hoặc MC bấm công bố). Câu tiếp theo do MC tự bấm. */
+/* Vòng 3: đáp án chỉ hiện khi mọi người đã trả lời hết (hoặc hết giờ, hoặc MC bấm công bố). Sau G3NEXT giây tự sang câu tiếp, hết câu cuối tự hiện từ khoá; MC chỉ bấm khi qua lượt. */
+const G3NEXT = 3;
 const kwPts = rv => Math.max(20, 100 - Math.round(80 * rv / CW.rows.length));
 const T3 = r => r.o ? 25 : 35;
 
-/* Vòng 1: giờ bấm làm tròn về giây gần nhất. Đúng số giây được trọn 150; lệch sớm hay muộn cùng số giây thì bằng điểm nhau; càng xa càng thấp */
-const G1P = [150, 100, 75, 55, 40, 30, 20, 15, 10, 5];
-const g1Pts = d => d < G1P.length ? G1P[d] : Math.max(1, 14 - d);
+/* Vòng 1: tính tới 0,01 giây (e là độ lệch theo ms). Lệch 0,01s trừ 1 điểm, lệch 1s còn 50, lệch 2s còn 25; sớm hay muộn như nhau */
+const g1Pts = e => Math.max(1, Math.round(e <= 1000 ? 150 - e / 10 : 50000 / e));
 /* Vòng 2: ai không trùng cũng có điểm, giảm dần theo thứ tự (hạng r tính từ 0, n số không trùng) */
 const g2Pts = (r, n) => Math.max(1, 150 - Math.round(r * Math.min(15, 140 / Math.max(1, n - 1))));
 
@@ -871,11 +871,11 @@ function hostReveal(){
   if (H.g === 1){
     const T = G1T[k] * 1000;
     H.order.forEach(id => { const a = H.cur[id]; if (!a){ res[id] = {p: 0, v: null}; H.players[id].tb += 60000; return; }
-      const sec = Math.round(a.ms / 1000), d = Math.abs(sec - G1T[k]); res[id] = {p: g1Pts(d), v: sec, e: d}; H.players[id].tb += Math.abs(a.ms - T); });
+      const v = Math.round(a.ms / 10) * 10, e = Math.abs(v - T); res[id] = {p: g1Pts(e), v, e}; H.players[id].tb += Math.abs(a.ms - T); });
     const list = H.order.filter(id => res[id].v !== null).sort((a, b) => res[a].e - res[b].e || res[a].v - res[b].v);
     const miss = H.order.length - list.length;
     $('sMain').innerHTML = '<div class="res"><div class="kicker bigk" style="text-align:center;margin-bottom:6px">🎯 ' + G1T[k] + 's</div>' + list.slice(0, 10).map((id, i) => { const p = H.players[id], r = res[id], h = 1 + list.filter(x => res[x].e < r.e).length;
-      return '<div class="rr' + (h === 1 ? ' top1' : '') + '" style="animation-delay:' + (i * .08) + 's"><span class="k">' + h + '</span><span class="a">' + p.av + '</span><span class="n">' + esc(p.name) + '</span><span class="t">' + r.v + 's</span><span class="e">' + (r.e ? 'lệch ' + r.e + 's' : 'đúng giây') + '</span><span class="p">+' + r.p + '</span></div>'; }).join('') +
+      return '<div class="rr' + (h === 1 ? ' top1' : '') + '" style="animation-delay:' + (i * .08) + 's"><span class="k">' + h + '</span><span class="a">' + p.av + '</span><span class="n">' + esc(p.name) + '</span><span class="t">' + fmtS(r.v) + 's</span><span class="e">' + (r.e ? 'lệch ' + fmtS(r.e) + 's' : 'đúng giây') + '</span><span class="p">+' + r.p + '</span></div>'; }).join('') +
       (list.length > 10 ? '<div class="note">… và ' + (list.length - 10) + ' người khác</div>' : '') + (miss ? '<div class="note">' + miss + ' người không bấm (0 điểm)</div>' : '') + '</div>';
   }
   if (H.g === 2){
@@ -902,10 +902,20 @@ function hostReveal(){
   { const ps = H.order.map(id => res[id].p); H.order.forEach(id => { res[id].k = 1 + ps.filter(x => x > res[id].p).length; }); }
   H.res = res; Snd.reveal();
   const last = k === (H.g === 3 ? CW.rows.length : GAMES[H.g - 1].n) - 1;
-  const nextLabel = last ? (H.g === 3 ? '🔑 Công bố từ khoá' : '🏆 Bảng xếp hạng') : (H.g === 3 ? 'Câu tiếp theo →' : 'Ván tiếp theo →');
-  bar((H.g === 3 ? '<div class="msg">Đáp án: <b style="color:var(--gold)">' + esc(r3label(k)) + '</b></div>' : '') + TOPBTN + SKIPBTN + '<button class="btn" id="sNext">' + nextLabel + '</button>');
-  $('sNext').onclick = () => last ? (H.g === 3 ? hostKwReveal() : hostGBoard()) : hostQ(k + 1);
+  const nextLabel = last ? '🏆 Bảng xếp hạng' : 'Ván tiếp theo →';
+  bar((H.g === 3 ? '<div class="msg">Đáp án: <b style="color:var(--gold)">' + esc(r3label(k)) + '</b></div>' : '') + TOPBTN + SKIPBTN + (H.g === 3 ? '<div class="msg">' + (last ? '🔑 Từ khoá' : 'Câu tiếp theo') + ' sau <b id="sAuto" style="color:var(--gold)">' + G3NEXT + '</b>s</div>' : '<button class="btn" id="sNext">' + nextLabel + '</button>'));
+  if (H.g === 3) autoNext(() => last ? hostKwReveal() : hostQ(k + 1));
+  else $('sNext').onclick = () => last ? hostGBoard() : hostQ(k + 1);
   hostBroadcast();
+}
+/* đếm ngược rồi tự đi tiếp; đang mở Bảng xếp hạng thì chờ MC đóng lại */
+function autoNext(fn){
+  const q = H.qid; let n = G3NEXT;
+  const t = setInterval(() => {
+    if (H.phase !== 'reveal' || H.qid !== q) return clearInterval(t);
+    if ($('tModal').classList.contains('on')) return;
+    n--; if ($('sAuto')) $('sAuto').textContent = n;
+    if (n <= 0){ clearInterval(t); fn(); } }, 1000);
 }
 function r3label(k){ return CW.rows[k].w.toUpperCase(); }
 function hostKwReveal(){
@@ -1001,7 +1011,7 @@ function playerMsg(m){
   else if (m.phase === 'q' && m.qid !== P.qid){ P.qid = m.qid; P.picked = null; pQ(m); }
   else if (m.phase === 'q' && m.g === 3) kwBtn();
   else if (m.phase === 'reveal' && changed) pReveal(m);
-  else if (m.phase === 'kwreveal' && changed){ show('pGame'); clearInterval(P.tick); $('gT').textContent = '';
+  else if (m.phase === 'kwreveal' && changed){ $('kwModal').classList.remove('on'); show('pGame'); clearInterval(P.tick); $('gT').textContent = '';
     const r = (m.kwr || {})[P.id]; $('gMain').innerHTML = '<div class="kicker">🔑 Từ khoá hàng dọc</div><div style="font-size:30px;font-weight:900;color:var(--gold);line-height:1.2">' + CW.label + '</div><div class="big1">' + (r ? (r.ok ? '<span class="ok">🎉 Bạn đoán đúng!<br>+' + r.pts + ' điểm</span>' : '<span class="no">Bạn đoán chưa đúng</span><br>+0 điểm') : '<span class="no">Bạn không đoán</span><br>+0 điểm') + '</div>'; $('gBot').innerHTML = ''; }
   else if (m.phase === 'gboard' && changed){ show('pWait'); $('wTitle').textContent = 'Hết vòng ' + m.g; $('wMsg').innerHTML = '<div class="pend">' + pRound(m) + '</div>'; }
   else if (m.phase === 'end' && changed){ const myM = (m.money || {})[P.id]; show('pWait'); $('wTitle').textContent = ''; $('wMsg').innerHTML = '<div class="pend">' + pRank(m, me) + (myM ? '<div class="pprize">💰 Bạn nhận: <b>' + vnd(myM.tot) + '</b></div>' : me.r === 6 ? '<div class="pprize">Bạn nhận: <b>0đ 😝</b></div>' : '') + '<div>Giáng sinh an lành! 🎅</div></div>'; if (myM) confetti(); }
@@ -1077,7 +1087,7 @@ function pReveal(m){
   let h = '';
   const none = t => '<div class="big1 no">' + t + '</div><div class="big1">+0 điểm</div>';
   if (m.g === 1) h = r.v == null ? none('Bạn không bấm') :
-    '<div class="numshow">' + r.v + 's</div><div>' + (r.e ? 'Lệch <b>' + r.e + 's</b>' : '🎯 <b>Đúng giây!</b>') + '</div><div class="big1 ok">+' + r.p + ' điểm</div>';
+    '<div class="numshow">' + fmtS(r.v) + 's</div><div>' + (r.e ? 'Lệch <b>' + fmtS(r.e) + 's</b>' : '🎯 <b>Đúng giây!</b>') + '</div><div class="big1 ok">+' + r.p + ' điểm</div>';
   if (m.g === 2) h = r.v == null ? none('Bạn không chọn') :
     '<div class="muted">Bạn chọn</div><div class="numshow">' + r.v + '</div>' + (r.c > 1 ? none('Bị trùng với ' + (r.c - 1) + ' người khác!') : '<div>Số không trùng ' + (G2M[m.k] === 'min' ? 'nhỏ' : 'lớn') + ' thứ <b>' + r.r + '</b></div><div class="big1 ok">+' + r.p + ' điểm</div>');
   if (m.g === 3){ const row = CW.rows[m.k];
@@ -1116,9 +1126,9 @@ const GUIDES = {
     {c: 'Đồng hồ bị <b>ẩn đi</b>. Bạn tự đếm thầm trong đầu: một, hai, ba… cho tới sáu.',
      h: '<div class="mScr"><div style="font-size:2.4em">🙈</div><div class="vbig"><b>6s</b></div><small>⏱ đồng hồ đã ẩn</small></div><div class="mPh" style="width:22%"><div class="think">🤔 ' + [1, 2, 3, 4, 5, 6].map((n, i) => Sp(n + (n < 6 ? '…' : '!'), .5 + i * .9)).join(' ') + '</div><div class="vstop">DỪNG!</div></div>'},
     {c: 'Đếm đủ thì bấm nút <b>DỪNG</b> màu đỏ trên điện thoại. Mỗi ván chỉ bấm được <b>một lần</b>.',
-     h: '<div class="mPh" style="width:24%"><div class="vstop press" style="--d:1.25s">DỪNG!</div>' + F('48%', '42%', .5) + A('<div class="vnum" style="font-size:1.5em">✓ 6s</div>', 1.6) + '</div>' + NOTE('👈 Bấm nút này', .2, 'left:63%;top:45%')},
+     h: '<div class="mPh" style="width:24%"><div class="vstop press" style="--d:1.25s">DỪNG!</div>' + F('48%', '42%', .5) + A('<div class="vnum" style="font-size:1.5em">✓ 6,05s</div>', 1.6) + '</div>' + NOTE('👈 Bấm nút này', .2, 'left:63%;top:45%')},
     {c: 'Bấm <b>đúng số giây</b> được trọn <b>150 điểm</b>. Lệch càng nhiều giây thì điểm <b>càng thấp</b>, bấm sớm hay bấm muộn đều tính như nhau. Không bấm thì 0 điểm.',
-     h: '<div class="mScr" style="width:64%">' + A('<div class="vk">🎯 6s</div>', .1) + A('<div class="vrow top">🥇 Mai<span>6s · đúng giây</span><span class="p">+150</span></div>', .5) + A('<div class="vrow">🦌 Lan<span>5s · lệch 1s</span><span class="p">+100</span></div>', 1.1) + A('<div class="vrow">⛄ Minh<span>8s · lệch 2s</span><span class="p">+75</span></div>', 1.7) + '</div>'},
+     h: '<div class="mScr" style="width:64%">' + A('<div class="vk">🎯 6s</div>', .1) + A('<div class="vrow top">🥇 Mai<span>6,05s · lệch 0,05s</span><span class="p">+145</span></div>', .5) + A('<div class="vrow">🦌 Lan<span>5,60s · lệch 0,40s</span><span class="p">+110</span></div>', 1.1) + A('<div class="vrow">⛄ Minh<span>8,00s · lệch 2,00s</span><span class="p">+25</span></div>', 1.7) + '</div>'},
     {c: 'Tóm lại: <b>xem số giây</b>, <b>đếm thầm</b>, rồi <b>bấm DỪNG</b>. Chúc bạn may mắn!',
      h: SUM([['👀', 'Xem số giây', 'ví dụ 6s'], ['🤫', 'Đếm thầm', '1… 2… 3…'], ['🛑', 'Bấm DỪNG', 'càng sát càng nhiều điểm']])},
   ]},

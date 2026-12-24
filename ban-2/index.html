@@ -408,6 +408,8 @@
   body.player .vfit{position:absolute;left:0;top:0;width:500px;height:360px;transform-origin:0 0;display:flex;align-items:center;justify-content:center;gap:5%;font-size:10.6px}
   .qp .rr .n{text-align:left}.qp .kwbig{margin-bottom:6px}
   #gMain .kicker + div{margin:4px 0 8px}
+  .prl .pj{animation:cardin .8s both}#wTitle:empty{display:none}
+  .pgrid{width:100%;margin-top:13px;display:flex;flex-direction:column;align-items:center;gap:12px}
 </style>
 </head>
 <body>
@@ -512,7 +514,7 @@
   <div class="pbot" id="gBot"></div>
 </section>
 
-<div class="modal" id="tModal"><div class="bwrap"><div class="kicker">Cộng dồn điểm</div><h2>🏆 BẢNG XẾP HẠNG</h2><div class="rows" id="tRows"></div><div class="hostbar"><button class="btn" id="tClose">✕ Đóng</button></div></div></div>
+<div class="modal" id="tModal"><div class="bwrap"><h2>🏆 BẢNG XẾP HẠNG</h2><div class="rows" id="tRows"></div><div class="hostbar"><button class="btn" id="tClose">✕ Đóng</button></div></div></div>
 <div class="vmodal" id="vModal"><div class="vbox">
   <div class="vhead">🎬 <b id="vTitle"></b><span class="grow"></span><button id="vClose">✕ Đóng</button></div>
   <div class="vstage" id="vStage"></div>
@@ -810,7 +812,7 @@ function hostIntro(g){
   $('iKick').textContent = 'VÒNG ' + g + ' / 3'; $('iIcon').textContent = G.icon; $('iTitle').innerHTML = G.name.toUpperCase();
   $('hIntro').classList.toggle('one', g === 1);
   const R = rulesFor(g);
-  $('iBox').innerHTML = R.map((r, i) => '<div class="rl" style="animation-delay:' + (.15 + i * .12) + 's"><i>' + r[0] + '</i><span>' + r[1] + '</span></div>').join('');
+  $('iBox').innerHTML = R.map((r, i) => '<div class="rl" style="animation-delay:' + (.15 + i * .35) + 's"><i>' + r[0] + '</i><span>' + r[1] + '</span></div>').join('');
   $('iGo').onclick = () => g === 3 ? hostPuzzle(0) : hostQ(0);
   $('iSkip').onclick = () => g < 3 ? hostIntro(g + 1) : hostFinal();
   $('iVid').onclick = () => guideOpen(g); $('iTop').onclick = hostBoard;
@@ -925,7 +927,7 @@ function rowsHTML(list){
 /* hết vòng 1, 2: chỉ có bảng TỔNG cộng dồn (không xếp hạng riêng từng vòng) */
 function hostGBoard(){
   H.phase = 'gboard'; hostBroadcast(); show('hBoard'); confetti(); Snd.fanfare(); Snd.play('jingle');
-  $('bKick').style.display = ''; $('bKick').textContent = 'SAU VÒNG ' + H.g; $('bTitle').textContent = '🏆 BẢNG XẾP HẠNG';
+  $('bKick').style.display = 'none'; $('bTitle').textContent = '🏆 BẢNG XẾP HẠNG';
   $('bRows').innerHTML = rowsHTML(ranking(0));
   $('bBar').innerHTML = '<button class="btn" id="bNext">▶ Sang vòng ' + (H.g + 1) + '</button>';
   $('bNext').onclick = () => hostIntro(H.g + 1);
@@ -991,8 +993,8 @@ function playerMsg(m){
   $('wAv').style.display = $('wName').style.display = m.phase === 'intro' || m.phase === 'overview' ? 'none' : '';
   if (m.phase === 'lobby'){ show('pWait'); $('wTitle').textContent = 'Đã vào phòng'; $('wMsg').textContent = 'Chờ MC bắt đầu... (' + m.n + ' người đã vào)'; }
   else if (m.phase === 'overview' && changed){ show('pWait'); $('wTitle').innerHTML = '<span style="font-size:26px">3 vòng chơi</span>';
-    $('wMsg').innerHTML = '<div class="prl">' + GAMES.map((g, i) => '<div><i>' + g.icon + '</i><span><b>Vòng ' + (i + 1) + '</b><br>' + g.name + '</span></div>').join('') + '<div style="display:block;text-align:center"><b>🏆 Cộng dồn điểm 3 vòng</b><div class="prizes" style="all:unset;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">' + ['🥇 200k', '🥈 150k', '🥉 100k', 'Hạng 4: 50k', 'Hạng 5: 50k', 'Hạng 6: 0đ 😝'].map(x => '<span class="prize">' + x + '</span>').join('') + '</div></div></div>'; }
-  else if (m.phase === 'intro' && changed){ show('pWait'); $('wTitle').textContent = 'Vòng ' + m.g + ' / 3'; $('wMsg').innerHTML = '<div class="ptitle">' + GAMES[m.g - 1].icon + ' ' + GAMES[m.g - 1].name + '</div><div class="prl">' + rulesFor(m.g, true).map(r => '<div><i>' + r[0] + '</i><span>' + r[1] + '</span></div>').join('') + '</div>'; }
+    $('wMsg').innerHTML = '<div class="prl">' + GAMES.map((g, i) => '<div class="pj" style="animation-delay:' + (.3 + i * .8) + 's"><i>' + g.icon + '</i><span><b>Vòng ' + (i + 1) + '</b><br>' + g.name + '</span></div>').join('') + '<div class="pj" style="display:block;text-align:center;animation-delay:2.7s"><b>🏆 Cộng dồn điểm 3 vòng</b><div class="prizes" style="all:unset;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">' + ['🥇 200k', '🥈 150k', '🥉 100k', 'Hạng 4: 50k', 'Hạng 5: 50k', 'Hạng 6: 0đ 😝'].map(x => '<span class="prize">' + x + '</span>').join('') + '</div></div></div>'; }
+  else if (m.phase === 'intro' && changed){ show('pWait'); $('wTitle').textContent = 'Vòng ' + m.g + ' / 3'; $('wMsg').innerHTML = '<div class="ptitle">' + GAMES[m.g - 1].icon + ' ' + GAMES[m.g - 1].name + '</div><div class="prl">' + rulesFor(m.g, true).map((r, i) => '<div class="pj" style="animation-delay:' + (.15 + i * .35) + 's"><i>' + r[0] + '</i><span>' + r[1] + '</span></div>').join('') + '</div>'; }
   else if (m.phase === 'count' && changed){ P.qid = m.qid; P.picked = null; countdown('', () => pQ(m)); }
   else if (m.phase === 'ready' && changed){ show('pGame'); clearInterval(P.tick); $('gT').style.display = 'none';
     $('gRd').textContent = GAMES[0].icon + ' Vòng 1 · Ván ' + (m.k + 1) + '/' + G1T.length;
@@ -1003,7 +1005,7 @@ function playerMsg(m){
   else if (m.phase === 'kwreveal' && changed){ show('pGame'); clearInterval(P.tick); $('gT').textContent = '';
     const r = (m.kwr || {})[P.id]; $('gMain').innerHTML = '<div class="kicker">🔑 Từ khoá hàng dọc</div><div style="font-size:30px;font-weight:900;color:var(--gold);line-height:1.2">' + CW.label + '</div><div class="big1">' + (r ? (r.ok ? '<span class="ok">🎉 Bạn đoán đúng!<br>+' + r.pts + ' điểm</span>' : '<span class="no">Bạn đoán chưa đúng</span><br>+0 điểm') : '<span class="no">Bạn không đoán</span><br>+0 điểm') + '</div>'; $('gBot').innerHTML = ''; }
   else if (m.phase === 'gboard' && changed){ show('pWait'); $('wTitle').textContent = 'Hết vòng ' + m.g; $('wMsg').innerHTML = '<div class="pend">' + pRound(m) + '</div>'; }
-  else if (m.phase === 'end' && changed){ const myM = (m.money || {})[P.id]; show('pWait'); $('wTitle').textContent = '🎄 Chung cuộc 🎄'; $('wMsg').innerHTML = '<div class="pend">' + pRound(m) + pRank(m, me) + (myM ? '<div class="pprize">💰 Bạn nhận: <b>' + vnd(myM.tot) + '</b></div>' : me.r === 6 ? '<div class="pprize">Bạn nhận: <b>0đ 😝</b></div>' : '') + '<div>Giáng sinh an lành! 🎅</div></div>'; if (myM) confetti(); }
+  else if (m.phase === 'end' && changed){ const myM = (m.money || {})[P.id]; show('pWait'); $('wTitle').textContent = ''; $('wMsg').innerHTML = '<div class="pend">' + pRank(m, me) + (myM ? '<div class="pprize">💰 Bạn nhận: <b>' + vnd(myM.tot) + '</b></div>' : me.r === 6 ? '<div class="pprize">Bạn nhận: <b>0đ 😝</b></div>' : '') + '<div>Giáng sinh an lành! 🎅</div></div>'; if (myM) confetti(); }
   last = {phase: m.phase, qid: m.qid, g: m.g};
   pGuide(m.vid);
 }
@@ -1061,7 +1063,7 @@ function pQ(m){
     kwBtn(); }
 }
 /* ô chữ thu nhỏ trên điện thoại để tự nhìn mà đoán từ khoá */
-function pGrid(m, cur){ return '<div class="phint">🔑 Gợi ý từ khoá: ' + CW.hint + '</div>' + cwGrid(m.rvl || [], cur, true); }
+function pGrid(m, cur){ return '<div class="pgrid">' + cwGrid(m.rvl || [], cur, true) + '<div class="phint">🔑 Gợi ý từ khoá: ' + CW.hint + '</div></div>'; }
 function kwBtn(){
   if (!M || M.g !== 3) return;
   const r = (M.kwr || {})[P.id];
